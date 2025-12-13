@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温柔思念弹窗</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #121212, #282828);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 音乐控制按钮 */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 9999;
+        }
+        .music-control:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+
+        /* 灵动岛修复：固定初始位置，避免乱动 */
+        .dynamic-island {
+            position: fixed;
+            top: 20px; /* 固定顶部距离，不偏移 */
+            left: 50%;
+            transform: translateX(-50%) translateY(0); /* 初始居中，无Y轴位移 */
+            padding: 8px 16px;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            font-size: 14px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            opacity: 0;
+            visibility: hidden;
+            /* 只过渡透明度和可见性，固定位置不变 */
+            transition: opacity 0.5s cubic-bezier(0.2,1,0.36,1), visibility 0.5s cubic-bezier(0.2,1,0.36,1);
+            z-index: 9999;
+            white-space: nowrap; /* 防止文字换行导致宽度变化 */
+        }
+        .dynamic-island.show {
+            opacity: 1;
+            visibility: visible;
+            /* 显示时位置不变，仅透明度变化 */
+        }
+
+        /* 弹窗样式 */
+        .popup {
+            position: absolute;
+            padding: 22px 28px;
+            border-radius: 12px;
+            color: #fff;
+            font-family: "思源黑体", "微软雅黑", sans-serif;
+            font-size: 17px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            animation: jellyPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+        }
+.popup：悬停{
+变换：比例(1.08)translateY(-3px)；
+箱阴影：010px25px rgba(255，255，255，0.15)；
+        }
+@keyframes jellyPop{
+0% {
+不透明度：0；
+变换：缩放(0.5)旋转(-8度)；
+            }
+70% {
+不透明度：1；
+变换：缩放(1.15)旋转(2度)；
+            }
+100% {
+变换：缩放(1)旋转(0)；
+            }
+        }
+.highlight-text{
+颜色：#ffd700；
+字体粗细：粗体；
+text-shadow:008px rgba(255，215，0，0.5)；
+        }
+.popup-text{
+过渡：均为0.2s立方比西(0.34，1.56，0.64，1)；
+光标：指针；
+        }
+        .popup-text:active {
+变换：比例(0.95)；
+颜色：#ffeb99；
+text-shadow:0010px rgba(255，235，153，0.8)；
+        }
+
+/* 弹窗内爱心（原有） */
+.弹出心形{
+位置：绝对；
+颜色：#ff6b81；
+font-size:14px；
+不透明度：0；
+动画：heartFloat2s轻松进出；
+指针事件：无；
+        }
+@keyframes heartFloat{
+0% {
+不透明度：0.8；
+变换：translateY(0)旋转(0)；
+            }
+100% {
+不透明度：0；
+变换：translateY(-30px)旋转(15度)；
+            }
+        }
+
+/* 点击消失时的爱心效果 */
+.消失-心脏{
+位置：绝对；
+颜色：#ff6b81；
+字体大小：18px；
+不透明度：0；
+指针事件：无；
+动画：消失HeartPop1s缓出向前；
+        }
+@keyframes displayHeartPop{
+0% {
+不透明度：1；
+变换：比例(0.5)；
+            }
+50% {
+变换：比例(1.2)；
+            }
+100% {
+不透明度：0；
+变换：缩放(0.8)平移Y(-40px)旋转(20度)；
+            }
+        }
+
+.close-btn{
+位置：绝对；
+顶部：8px；
+右：10px；
+字体大小：16px；
+颜色：rgba(255，255，255，0.6)；
+光标：指针；
+过渡：所有0.3s轻松；
+宽度：20px；
+高度：20px；
+边界半径：50%；
+显示：柔性；
+对齐项：居中；
+对齐-内容：居中；
+        }
+.close-btn:hover{
+颜色：#FFF；
+背景：rgba(255，255，255，0.1)；
+变换：比例(1.1)；
+        }
+.popup.fade-out{
+不透明度：0！重要；
+变换：比例(0.8)平移Y(10px)！重要；
+过渡：均为0.5s立方比塞尔(0.55，0，0.1，1)；
+        }
+</style>
+</head>
+<body>
+<! -- 灵动岛提示：固定顶部居中 -->
+<div class="dynamic-island"id="dynamicIsland">愿你不再疲惫</div>
+<! -- 音乐控制按钮 -->
+<div class="音乐控制"id="musicBtn">▶️</div>
+<! -- 本地音乐加载 -->
+<音频ID="bg音乐"循环预载="auto"volume="0.8">
+<source src="与我无关.MP3"type="audio/mpeg">
+您的浏览器不支持音频播放，请更新至铬/边最新版
+</audio>
+
+<script>
+Const musicBtn=document.getElementById('musicBtn')；
+Const bgMusic=document.getElementById('bgMusic')；
+Const dynamicIsland=document.getElementById('dynamicIsland')；
+让IsPlaying=false；
+
+// 固定音量
+bg音乐音量=0.8；
+
+// 音乐播放/暂停逻辑
+musicBtn.onclick=函数(){
+if(正在播放){
+bgMusic.pause()；
+musicBtn.textContent='▶️'；
+}else{
+bgMusic.play()
+.then(()=>{
+musicBtn.textContent='≙️'；
+IsPlaying=true；
+// 显示灵动岛，位置固定不变
+dynamicIsland.classList.add('show')；
+setTimeout(()=>{
+dynamicIsland.classList.remove('show')；
+}, 3000);
+                    })
+.catch(()=>{
+alert('请检查：1.MP3文件是否命名为"与我无关.MP3"2.是否和HTML文件在同一文件夹')；
+                    });
+            }
+IsPlaying=！IsPlaying；
+        };
+
+// 点击背景尝试播放
+document.body.onclick=函数(e){
+if(！正在播放&&e.target！==musicBtn){
+bgMusic.play()
+.then(()=>{
+musicBtn.textContent='≙️'；
+IsPlaying=true；
+dynamicIsland.classList.add('show')；
+setTimeout(()=>{
+dynamicIsland.classList.remove('show')；
+}, 3000);
+                    })
+.catch(()=>{})；
+            }
+        };
+
+// 弹窗逻辑
+常量提示=[
+'每天都要元气满满',
+'保持微笑呀',
+'早点休息，身体最重要',
+'今天过得开心嘛',
+'期待下一次见面',
+'好好爱自己才是浪漫的开始',
+'多喝水哦，别渴到自己啦',
+'天冷了，多穿衣服别着凉',
+'我想你了，你也在想我吗？ ',
+'所有烦恼都消失吧~',
+'梦想会慢慢成真的',
+'别熬夜啦，星星都睡了',
+'记得吃水果，补充维生素~',
+'顺顺利利，一切都会好的',
+'<span class="highlight-text">天天开心哦❤️</span>'，
+'累了就歇一歇，不用逼自己啦',
+'你已经做得很棒啦，别自责',
+'不开心的事会像云一样飘走的',
+'不管怎样，我都在这里陪着你',
+'慢慢来，不用急，你有自己的节奏'
+        ];
+常数bgGradients=[
+'线性梯度(135度，#72edf20%，#5151e5100%)'，
+'线性梯度(135度，#fd36550%，#fda085100%)'，
+'线性梯度(135度，#bc2ebb 0%，#a6c1ee100%)'，
+'线性梯度(135度，#f9abe00%，#fad0c4100%)'，
+'线性梯度(135度，#18cd110%，#bc2ebb100%)'，
+'线性梯度(135度，#fecd220%，#fcb69f100%)'
+        ];
+让popupCount=0；
+ConstmaxPopup=10；
+
+// 生成点击消失的爱心
+函数createDisAppearHearts(X，y){
+ConstheartCount=4；
+为(让i=0；i<heartCount；i++){
+Const心=文件.createElement("跨度")；
+心.className='消失-心脏'；
+心.textContent='❤️'；
+心。风格。左='${x+Math.随机()*120-60}px'；
+心。风格。顶端='${y+数学.随机()*120-60}px'；
+文件.身体.appendChild(心脏)；
+setTimeout(()=>{
+心.移除()；
+}, 1000);
+            }
+        }
+
+函数createPopup(){
+如果(popupCount>=maxPopup)返回；
+popupCount++；
+Const弹出窗口=文件.createElement("div")；
+弹出窗口.className='弹出'；
+常数randomTip=提示[数学.Loor(数学.随机()*提示。长度)]；
+常数randomGradient=bgGradients[数学下限(数学.随机()*bgGradients.长度)]；
+弹出窗口.innerHTML='
+<div班级="close-btn">×</div>
+<div班级="弹出文本">${randomTip}</div>
+..风格.左='${数学.随机()*80+10 heart.style.top='${数学.随机()*30+10}%'；%'；随机()*30+10}%'；%'；<风格.左='${数学.随机()*80+10 heart.style.top='${数学.随机()*30+10}%'；%'；
+弹出窗口.风格.背景=randomGradient；.风格.背景=randomGradient；
+
+// 点击文字关闭
+ConstpopupText=弹出窗口.querySelector('.popup-text')； popupText=弹出窗口.querySelector('.popup-text')；
+popupText.onClick=()=>{.onClick=()=>{
+Constrect=弹出窗口.getBoundingClientRect()；rect=弹出窗口.getBoundingClientRect()；
+createDisAppearHearts(rect.左，右.顶端)；(rect.左，右.顶端)；
+弹出窗口.classList.添加('淡出')；.classList.添加('淡出')；
+setTimeout(()=>{(()=>{
+如果(弹出窗口.parentNode){(弹出窗口.parentNode){
+文件.身体.removeChild(弹出式菜单)；.身体.removeChild(弹出式菜单)；
+popupCount--；--；
+                    }
+}, 500);, 500);
+            };
+
+数学.随机()*80+10.随机()*80+10
+心.风格.左='$.style.left=closeBtn.onclick=()=>{
+closeBtn.onClick=()=>{
+Constrect=弹出窗口.getBoundingClientRect()；rect=弹出窗口.getBoundingClientRect()；
+createDisAppearHearts(rect.左，右.顶端)；(rect.左，右.顶端)；
+弹出窗口.classList.添加('淡出')；.classList.添加('淡出')；
+setTimeout(()=>{(()=>{
+如果(弹出窗口.parentNode){(弹出窗口.parentNode){
+文件.身体.removeChild(弹出式菜单)；.身体.removeChild(弹出式菜单)；
+popupCount--；--；
+                    }
+}, 500);, 500);
+            };
+
+// 原有爱心
+ConstheartCount=数学.地板(数学.随机()*2)+1；heartCount=数学.地板(数学.随机()*2)+1；地板(数学.随机()*2)+1；
+为(让i=0；i<heartCount；i++){(让i=0；i<heartCount；i++){
+Const心=文件.createElement("跨度")；心脏=文件.createElement("跨度")；
+心.className='弹出心形'；.className='弹出心形'；
+心.textContent='❤️'；.textContent='❤️'；
+心.风格.左='${数学.随机()*80+10heart.风格。顶端='${数学。随机()*30+心.风格。顶端='${数学。 随机()*30+10}%'；}%'；%'；.风格.左='${数学.随机()*80+10 heart.style.top='${数学.随机()*30+心.风格.顶端='${数学.随机()*30+10}%'；}%'；%'；
+心.风格.顶端='${数学.随机()*30+10}%'；.风格.顶端='${数学.随机()*30+10}%'；
+弹出窗口.appendChild(心脏)；.appendChild(心脏)；
+            }
+
+// 弹窗位置
+ConstWINDOWWTH=窗户.innerWidth；WINDOWIDTH=窗户.innerWidth；
+Const车窗高度=窗户.内部高度；车窗高度=窗户.内高度；
+Const左=数学.随机()*(WINDOWIDTH-200)；左=数学.随机()*(WINDOWIDTH-200)；
+Const顶端=数学.随机()*(窗户高度-120)；顶部=数学.随机()*(窗户高度-120)；
+弹出窗口.风格.左='${左}PX'；.风格.左=弹出窗口.风格.顶端='${顶端}PX'；
+弹出窗口.风格.顶端=文件.身体.appendChild(弹出式菜单)；
+文件.身体.appendChild(弹出式菜单)；
+
+// 自动关闭
+常量removePopup=()=>{=()=>{
+Constrect=弹出窗口.getBoundingClientRect()；rect=弹出窗口.getBoundingClientRect()；
+createDisAppearHearts(rect.left，rect.top)；(rect.left，rect.top)；
+popup.classList.add('淡出')；.classList.add('淡出')；
+setTimeout(()=>{(()=>{
+if(popup.parentNode){(popup.parentNode){
+document.body.removeChild(弹出式菜单)；.body.removeChild(弹出式菜单)；
+popupCount--；--；
+                    }
+}, 500);, 500);
+            };
+setTimeout(removePopup，5000)；
+        }
+setInterval(createPopup，400)；
+</脚本>/脚本>
+</身体>/身体>
+</超文本标记语言>//超文本标记语言>>
